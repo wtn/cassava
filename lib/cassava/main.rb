@@ -189,6 +189,7 @@ module Cassava
     end
 
     def _format!
+      self.result = next_document! unless result
       rows = result.to_text
       # $stderr.puts rows
       rows = rows.split("\n").map { | r | { :_ => r } }

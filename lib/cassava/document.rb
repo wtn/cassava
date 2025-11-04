@@ -13,7 +13,7 @@ module Cassava
       @index = { }
       self.columns = opts[:columns] || [ ]
       if x = opts[:rows]
-        append_row! x
+        append_rows! x
       end
     end
 
@@ -106,17 +106,10 @@ module Cassava
     def parse!
       # debugger if $DEBUG
       csv = nil
-      if RUBY_VERSION =~ /^1\.8/
-        @rows = [ ]
-        csv = CSV.open(name, "rb", @opts[:col_sep]) do | r |
-          @rows << r
-        end
-      else
-        csv_opts = { }
-        csv_opts[:col_sep] = @opts[:col_sep] if @opts[:col_sep]
-        csv = CSV.open(name, "rb", csv_opts)
-        @rows = csv.read
-      end
+      csv_opts = { }
+      csv_opts[:col_sep] = @opts[:col_sep] if @opts[:col_sep]
+      csv = CSV.open(name, "rb", **csv_opts)
+      @rows = csv.read
 
       @columns = @rows.shift if @columns.empty?
       update_columns!
